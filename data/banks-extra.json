@@ -1,0 +1,28 @@
+{
+  "SPEAK": {
+    "B2": [
+      {
+        "id": "sp-b2-telc-1",
+        "topic": "Problemlösung: Sommerfest mit Nachbarn (telc)",
+        "sec": 300,
+        "chips": [
+          "Wie du weißt, sollen wir gemeinsam ein Sommerfest planen.",
+          "Zuerst müssen wir die Genehmigung beim Rathaus einholen.",
+          "Das ist ein guter Vorschlag, allerdings sollten wir die Kosten im Blick behalten.",
+          "Lass uns die Aufgaben fair unter uns aufteilen."
+        ]
+      },
+      {
+        "id": "sp-b2-telc-2",
+        "topic": "Diskussion: Arbeiten bis 70 – utopisch?",
+        "sec": 300,
+        "chips": [
+          "Einerseits sichert längeres Arbeiten die Rente, andererseits sinkt die Belastbarkeit.",
+          "Ich stehe auf dem Standpunkt, dass flexible Modelle wichtiger sind.",
+          "Dazu möchte ich ein Beispiel aus dem Alltag anführen.",
+          "Zusammenfassend lässt sich sagen, dass es auf den Beruf ankommt."
+        ]
+      }
+    ]
+  }
+}
