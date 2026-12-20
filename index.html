@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
   <title>DeutschPrüfer A1–B2 (200 Soru + Hata Defteri)</title>
   <style>
     :root { --bg:#0f172a; --surface:#1e293b; --surface-2:#334155; --text:#f8fafc; --muted:#94a3b8; --primary:#3b82f6; --ok:#10b981; --err:#ef4444; --r:12px; }
@@ -243,6 +244,13 @@ const BankMgr = {
 
 ErrorStore.init();
 App.render();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
