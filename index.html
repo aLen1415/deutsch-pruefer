@@ -39,6 +39,7 @@
       <button class="btn" data-t="satz" onclick="App.tab('satz')">Satzaufbau</button>
       <button class="btn" data-t="write" onclick="App.tab('write')">Schreiben</button>
       <button class="btn" data-t="speak" onclick="App.tab('speak')">Sprechen</button>
+      <button class="btn" data-t="vocab" onclick="App.tab('vocab')">Kelime Kartları</button>
       <button class="btn" data-t="errors" onclick="App.tab('errors')">Hata Defteri (<span id="errCount">0</span>)</button>
       <button class="btn" data-t="mgr" onclick="App.tab('mgr')">Soru Bankası+</button>
     </nav>
@@ -49,6 +50,7 @@
   <section class="card hidden" id="sec-satz"></section>
   <section class="card hidden" id="sec-write"></section>
   <section class="card hidden" id="sec-speak"></section>
+  <section class="card hidden" id="sec-vocab"></section>
   <section class="card hidden" id="sec-errors"></section>
   <section class="card hidden" id="sec-mgr">
     <div class="row">
@@ -112,7 +114,79 @@ function getBanks(){
 }
 
 let BANKS = getBanks();
-const state = { tab:"lesen", lvl:"A1", idx:{lesen:0,hoeren:0,satz:0,write:0,speak:0}, picked:{}, done:false, satzPick:[], scoreMsg:"" };
+
+const VOCAB_CARDS = {
+  A1: [
+    {de:"der Bahnhof", tr:"tren garı", ex:"Der Zug fährt vom Bahnhof ab."},
+    {de:"die Rechnung", tr:"hesap / fatura", ex:"Die Rechnung, bitte."},
+    {de:"der Termin", tr:"randevu", ex:"Ich habe um 10 Uhr einen Termin."},
+    {de:"einkaufen", tr:"alışveriş yapmak", ex:"Ich kaufe am Samstag ein."},
+    {de:"pünktlich", tr:"dakik", ex:"Bitte kommen Sie pünktlich."},
+    {de:"die Wohnung", tr:"daire / ev", ex:"Die Wohnung hat drei Zimmer."},
+    {de:"der Schlüssel", tr:"anahtar", ex:"Wo ist mein Schlüssel?"},
+    {de:"bezahlen", tr:"ödemek", ex:"Kann ich mit Karte bezahlen?"},
+    {de:"das Frühstück", tr:"kahvaltı", ex:"Um 8 Uhr gibt es Frühstück."},
+    {de:"helfen", tr:"yardım etmek", ex:"Kannst du mir bitte helfen?"},
+    {de:"der Einkauf", tr:"alışveriş", ex:"Der Einkauf dauert 20 Minuten."},
+    {de:"die Straße", tr:"cadde / sokak", ex:"Die Apotheke ist in dieser Straße."},
+    {de:"anfangen", tr:"başlamak", ex:"Der Kurs fängt um 18 Uhr an."},
+    {de:"fertig", tr:"hazır / bitmiş", ex:"Bist du schon fertig?"},
+    {de:"der Nachbar", tr:"komşu", ex:"Unser Nachbar ist sehr nett."}
+  ],
+  A2: [
+    {de:"der Umtausch", tr:"değişim / iade", ex:"Umtausch nur mit Kassenbon."},
+    {de:"die Verspätung", tr:"gecikme", ex:"Der Bus hat 15 Minuten Verspätung."},
+    {de:"vereinbaren", tr:"kararlaştırmak", ex:"Wir vereinbaren einen neuen Termin."},
+    {de:"ausgeschlossen", tr:"hariç / kapsam dışı", ex:"Reduzierte Ware ist vom Umtausch ausgeschlossen."},
+    {de:"empfehlen", tr:"tavsiye etmek", ex:"Ich empfehle dieses Hotel."},
+    {de:"die Auskunft", tr:"danışma / bilgi", ex:"Ich brauche eine Auskunft zum Fahrplan."},
+    {de:"sich freuen auf", tr:"dört gözle beklemek", ex:"Ich freue mich auf das Wochenende."},
+    {de:"verreisen", tr:"seyahate çıkmak", ex:"Nächste Woche verreisen wir."},
+    {de:"die Ermäßigung", tr:"indirim", ex:"Studierende bekommen Ermäßigung."},
+    {de:"vergessen", tr:"unutmak", ex:"Ich habe meinen Ausweis vergessen."},
+    {de:"reservieren", tr:"ayırtmak", ex:"Ich möchte einen Tisch reservieren."},
+    {de:"die Störung", tr:"arıza / aksaklık", ex:"Wegen einer Störung fährt der Zug später."},
+    {de:"abholen", tr:"teslim almak", ex:"Ich hole das Paket ab."},
+    {de:"die Erfahrung", tr:"deneyim", ex:"Hast du schon Erfahrung?"},
+    {de:"gültig", tr:"geçerli", ex:"Das Ticket ist heute gültig."}
+  ],
+  B1: [
+    {de:"die Aufstiegschancen", tr:"terfi imkanları", ex:"Teilzeit senkt teils die Aufstiegschancen."},
+    {de:"nachhaltig", tr:"sürdürülebilir", ex:"Wir achten auf nachhaltige Produkte."},
+    {de:"unverzichtbar", tr:"vazgeçilmez", ex:"Fortbildung ist heute unverzichtbar."},
+    {de:"beeinflussen", tr:"etkilemek", ex:"Schlaf beeinflusst die Konzentration."},
+    {de:"die Voraussetzung", tr:"ön koşul", ex:"Sprachkenntnisse sind eine Voraussetzung."},
+    {de:"verzichtbar", tr:"vazgeçilebilir", ex:"Dieses Extra ist verzichtbar."},
+    {de:"berücksichtigen", tr:"göz önünde bulundurmak", ex:"Bitte berücksichtigen Sie unsere Frist."},
+    {de:"die Herausforderung", tr:"zorluk / meydan okuma", ex:"Der Umzug war eine Herausforderung."},
+    {de:"sich eignen für", tr:"uygun olmak", ex:"Der Kurs eignet sich für Anfänger."},
+    {de:"vermeiden", tr:"kaçınmak", ex:"Staus lassen sich oft vermeiden."},
+    {de:"die Lösung", tr:"çözüm", ex:"Wir suchen eine schnelle Lösung."},
+    {de:"zustimmen", tr:"katılmak / onaylamak", ex:"Ich stimme diesem Vorschlag zu."},
+    {de:"voraussetzen", tr:"gerektirmek", ex:"Die Stelle setzt Berufserfahrung voraus."},
+    {de:"der Austausch", tr:"karşılıklı alışveriş / iletişim", ex:"Der Austausch im Team ist wichtig."},
+    {de:"schützen", tr:"korumak", ex:"Wir müssen die Umwelt schützen."}
+  ],
+  B2: [
+    {de:"die Genehmigung", tr:"izin / onay", ex:"Lange Genehmigungsverfahren verzögern Projekte."},
+    {de:"überwiegend", tr:"ağırlıklı olarak", ex:"Die Teilnehmer sind überwiegend Studierende."},
+    {de:"benachteiligen", tr:"dezavantajlı duruma düşürmek", ex:"Niemand soll benachteiligt werden."},
+    {de:"die Maßnahme", tr:"önlem / tedbir", ex:"Wir brauchen wirksame Maßnahmen."},
+    {de:"nachvollziehbar", tr:"anlaşılır / mantıklı", ex:"Ihre Argumentation ist nachvollziehbar."},
+    {de:"aufweisen", tr:"sahip olmak / göstermek", ex:"Der Bericht weist Lücken auf."},
+    {de:"beeinträchtigen", tr:"olumsuz etkilemek", ex:"Lärm kann den Schlaf beeinträchtigen."},
+    {de:"die Auswirkung", tr:"etki / sonuç", ex:"Die Auswirkungen sind deutlich spürbar."},
+    {de:"gewährleisten", tr:"sağlamak / garanti etmek", ex:"Datenschutz muss gewährleistet sein."},
+    {de:"einhergehen mit", tr:"birlikte görülmek", ex:"Wachstum geht oft mit Wandel einher."},
+    {de:"erforderlich", tr:"gerekli", ex:"Eine Anmeldung ist erforderlich."},
+    {de:"kritisch hinterfragen", tr:"eleştirel sorgulamak", ex:"Quellen sollte man kritisch hinterfragen."},
+    {de:"die Umsetzung", tr:"uygulama / hayata geçirme", ex:"Die Umsetzung dauert drei Monate."},
+    {de:"vorrangig", tr:"öncelikli", ex:"Sicherheit hat vorrangige Bedeutung."},
+    {de:"beitragen zu", tr:"katkıda bulunmak", ex:"Das trägt zur Entlastung bei."}
+  ]
+};
+
+const state = { tab:"lesen", lvl:"A1", idx:{lesen:0,hoeren:0,satz:0,write:0,speak:0,vocab:0}, vocabFlip:false, picked:{}, done:false, satzPick:[], scoreMsg:"" };
 
 const App = {
   tab(t){
@@ -129,12 +203,14 @@ const App = {
   lvlBar(){ return `<div class="row">${LEVELS.map(l=>`<button class="pill ${state.lvl===l?'active':''}" onclick="App.setLvl('${l}')">${l}</button>`).join("")}</div>`; },
   render(){
     const total = Object.values(BANKS).reduce((s,m)=>s+LEVELS.reduce((a,l)=>a+m[l].length,0),0);
-    document.getElementById("bankStatus").textContent = `Gömülü tek dosya • ${total} soru • ${state.lvl}`;
+    const vTotal = Object.values(VOCAB_CARDS).reduce((s,a)=>s+a.length,0);
+    document.getElementById("bankStatus").textContent = `v7 • ${total} soru + ${vTotal} kelime kartı • ${state.lvl}`;
     if (state.tab === "lesen") this.renderLesen();
     if (state.tab === "hoeren") this.renderHoeren();
     if (state.tab === "satz") this.renderSatz();
     if (state.tab === "write") this.renderWrite();
     if (state.tab === "speak") this.renderSpeak();
+    if (state.tab === "vocab") this.renderVocab();
     if (state.tab === "errors") this.renderErrors();
   },
   checkQuiz(mod, it){
@@ -159,11 +235,39 @@ const App = {
       ${it.qs.map(q=>`<div class="box"><b>${q.q}</b>${q.opts.map((o,i)=>`<button class="opt ${state.done?(i===q.ans?'ok':state.picked[q.id]===i?'err':'') : (state.picked[q.id]===i?'ok':'')}" onclick="if(!state.done){state.picked['${q.id}']=${i};App.render()}">${o}</button>`).join("")}${state.done?`<div class="meta" style="margin-top:6px">💡 ${q.exp}</div>`:""}</div>`).join("")}
       <div class="row"><div class="row"><button class="btn" onclick="App.prev('lesen')">← Önceki</button><button class="btn primary" onclick="App.checkQuiz('lesen',BANKS.LESEN[state.lvl][state.idx.lesen%BANKS.LESEN[state.lvl].length])">Kontrol Et</button><button class="btn" onclick="App.next('lesen')">Sonraki →</button></div><div class="meta">${state.scoreMsg}</div></div>`;
   },
+  speakDe(text, rate = 0.95){
+    const status = document.getElementById("ttsStatus");
+    if (!("speechSynthesis" in window)) {
+      if (status) status.textContent = "Bu cihazda TTS desteklenmiyor; transkripti okuyabilirsin.";
+      return;
+    }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices() || [];
+    const deVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("de"));
+    if (deVoice) u.voice = deVoice;
+    u.lang = "de-DE";
+    u.rate = rate;
+    u.onstart = () => { if (status) status.textContent = deVoice ? `Okunuyor (${deVoice.name})...` : "Okunuyor (de-DE)..."; };
+    u.onend = () => { if (status) status.textContent = "Tamamlandı."; };
+    u.onerror = () => { if (status) status.textContent = "Ses çalınamadı; Android TTS'de Almanca (de-DE) paketi kurulu mu kontrol et."; };
+    speechSynthesis.speak(u);
+  },
   renderHoeren(){
     const arr = BANKS.HOEREN[state.lvl]; const pos = state.idx.hoeren % arr.length; const it = arr[pos];
     document.getElementById("sec-hoeren").innerHTML = `
-      <div class="row"><h2>Hören (${pos+1}/${arr.length}): ${it.title}</h2>${this.lvlBar()}</div>
-      <div class="row" style="margin:8px 0"><button class="btn primary" onclick="speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(${JSON.stringify(it.t)});u.lang='de-DE';speechSynthesis.speak(u)">▶ Dinle</button><div class="row"><button class="btn" onclick="App.prev('hoeren')">← Önceki</button><button class="btn" onclick="App.next('hoeren')">Sonraki →</button></div></div>
+      <div class="row"><h2>Hören (${pos+1}/${arr.length}): ${it.title} <span class="meta">(${it.part || ""})</span></h2>${this.lvlBar()}</div>
+      <div class="row" style="margin:8px 0">
+        <div class="row">
+          <button class="btn primary" onclick="App.speakDe(${JSON.stringify(it.t)}, 0.95)">▶ Dinle</button>
+          <button class="btn" onclick="App.speakDe(${JSON.stringify(it.t)}, 0.75)">🐢 Yavaş</button>
+          <button class="btn" onclick="speechSynthesis?.cancel?.()">⏹ Durdur</button>
+          <button class="btn" onclick="const el=document.getElementById('hoerenScript');el.classList.toggle('hidden')">Transkript</button>
+        </div>
+        <div class="row"><button class="btn" onclick="App.prev('hoeren')">← Önceki</button><button class="btn" onclick="App.next('hoeren')">Sonraki →</button></div>
+      </div>
+      <div class="meta" id="ttsStatus">Hazır (Almanca TTS)</div>
+      <div class="box hidden" id="hoerenScript">${it.t}</div>
       ${it.qs.map(q=>`<div class="box"><b>${q.q}</b>${q.opts.map((o,i)=>`<button class="opt ${state.done?(i===q.ans?'ok':state.picked[q.id]===i?'err':'') : (state.picked[q.id]===i?'ok':'')}" onclick="if(!state.done){state.picked['${q.id}']=${i};App.render()}">${o}</button>`).join("")}${state.done?`<div class="meta" style="margin-top:6px">💡 ${q.exp}</div>`:""}</div>`).join("")}
       <div class="row"><button class="btn primary" onclick="App.checkQuiz('hoeren',BANKS.HOEREN[state.lvl][state.idx.hoeren%BANKS.HOEREN[state.lvl].length])">Kontrol Et</button><div class="meta">${state.scoreMsg}</div></div>`;
   },
@@ -187,12 +291,63 @@ const App = {
       <textarea placeholder="Metnini yaz..."></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" onclick="App.prev('write')">← Önceki</button><button class="btn" onclick="ErrorStore.add({id:'write-'+state.lvl+'-'+BANKS.WRITE[state.lvl][state.idx.write%BANKS.WRITE[state.lvl].length].id,level:state.lvl,exam:'WRITE',question:BANKS.WRITE[state.lvl][state.idx.write%BANKS.WRITE[state.lvl].length].title,userAnswer:'Eksik nokta',correctAnswer:BANKS.WRITE[state.lvl][state.idx.write%BANKS.WRITE[state.lvl].length].pts.join(', '),explanation:'Tekrar gerekli'});App.render()">Hata Defteri'ne Ekle</button><button class="btn" onclick="App.next('write')">Sonraki →</button></div>`;
   },
+  startSpeakRec(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const out = document.getElementById("speakTranscript");
+    const st = document.getElementById("speakStatus");
+    if (!SR) {
+      if (st) st.textContent = "Bu WebView'de mikrofon/SpeechRecognition yok; aşağıdaki kutuya konuşmanı yazabilirsin.";
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "de-DE";
+    rec.interimResults = true;
+    rec.onstart = () => { if (st) st.textContent = "🎙️ Dinleniyor (de-DE)..."; };
+    rec.onresult = (ev) => {
+      const txt = Array.from(ev.results).map(r => r[0].transcript).join(" ");
+      if (out) out.value = txt;
+    };
+    rec.onerror = (e) => { if (st) st.textContent = "Mikrofon hatası: " + (e.error || "izin gerekli"); };
+    rec.onend = () => { if (st) st.textContent = "Kayıt bitti."; };
+    rec.start();
+  },
   renderSpeak(){
     const arr = BANKS.SPEAK[state.lvl]; const pos = state.idx.speak % arr.length; const it = arr[pos];
+    const sample = it.chips.join(" ");
     document.getElementById("sec-speak").innerHTML = `
       <div class="row"><h2>Sprechen (${pos+1}/${arr.length}): ${it.topic}</h2>${this.lvlBar()}</div>
-      <div class="box">Süre: ${it.sec} sn • Kalıplar: ${it.chips.join(" | ")}</div>
-      <div class="row"><button class="btn" onclick="App.prev('speak')">← Önceki</button><button class="btn" onclick="App.next('speak')">Sonraki →</button></div>`;
+      <div class="box">
+        <div><strong>Hedef Süre:</strong> ${it.sec} sn</div>
+        <div class="row" style="margin-top:8px;justify-content:flex-start">${it.chips.map(c=>`<button class="pill" onclick="const ta=document.getElementById('speakTranscript');ta.value=(ta.value?ta.value+' ':'')+'${c.replace(/'/g,"\\'")}'">${c}</button>`).join("")}</div>
+      </div>
+      <div class="row" style="margin:8px 0;justify-content:flex-start">
+        <button class="btn primary" onclick="App.startSpeakRec()">🎙️ Konuşmayı Yazıya Çevir</button>
+        <button class="btn" onclick="App.speakDe(document.getElementById('speakTranscript').value || ${JSON.stringify(sample)}, 0.95)">🔊 Örnek / Metni Dinle</button>
+        <button class="btn" onclick="ErrorStore.add({id:'speak-'+state.lvl+'-'+${JSON.stringify(it.id)},level:state.lvl,exam:'SPEAK',question:${JSON.stringify(it.topic)},userAnswer:document.getElementById('speakTranscript').value||'Pratik yapılmadı',correctAnswer:${JSON.stringify(sample)},explanation:'Konuşma tekrarı'});App.render()">Hata Defteri'ne Ekle</button>
+      </div>
+      <div class="meta" id="speakStatus">Hazır</div>
+      <textarea id="speakTranscript" placeholder="Almanca konuşma notunu buraya yaz veya mikrofon butonunu kullan..."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" onclick="App.prev('speak')">← Önceki</button><button class="btn" onclick="App.next('speak')">Sonraki →</button></div>`;
+  },
+  renderVocab(){
+    const arr = VOCAB_CARDS[state.lvl] || VOCAB_CARDS.A1;
+    const pos = state.idx.vocab % arr.length;
+    const it = arr[pos];
+    document.getElementById("sec-vocab").innerHTML = `
+      <div class="row"><h2>Kelime Kartları (${pos+1}/${arr.length})</h2>${this.lvlBar()}</div>
+      <div class="box" style="text-align:center;padding:24px">
+        <div style="font-size:1.5rem;font-weight:700">${state.vocabFlip ? it.tr : it.de}</div>
+        <div class="meta" style="margin-top:8px">${state.vocabFlip ? it.de : "Türkçe karşılığı için çevir"}</div>
+        <div class="box" style="margin-top:14px;text-align:left"><strong>Örnek:</strong> ${it.ex}</div>
+      </div>
+      <div class="row">
+        <div class="row">
+          <button class="btn" onclick="state.vocabFlip=false;App.prev('vocab')">← Önceki</button>
+          <button class="btn primary" onclick="state.vocabFlip=!state.vocabFlip;App.render()">Kartı Çevir</button>
+          <button class="btn" onclick="App.speakDe(${JSON.stringify(it.de + '. ' + it.ex)}, 0.92)">🔊 Dinle</button>
+          <button class="btn" onclick="state.vocabFlip=false;App.next('vocab')">Sonraki →</button>
+        </div>
+      </div>`;
   },
   renderErrors(){
     const list = ErrorStore.items.length
@@ -248,7 +403,7 @@ App.render();
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
     });
   }
 </script>
